@@ -1,11 +1,38 @@
 # Fluently Http Changelog
 
-[_vNext_](https://github.com/sketch7/FluentlyHttpClient/compare/4.0.1...4.1.0) (2024-X-X)
+[_vNext_](https://github.com/sketch7/FluentlyHttpClient/compare/6.0.0...6.1.0) (202X-X-X)
+
+## [6.0.0](https://github.com/sketch7/FluentlyHttpClient/compare/5.0.0...6.0.0) (2026-X-X)
+
+### Features
+
+- **request builder:** expose `CancellationToken` (set via `WithCancellationToken`)
+- **request builder:** `ReturnAsString`, `ReturnAsStream` and `ReturnAsByteArray` honour the request cancellation token
+- **http client:** `Get`, `Post`, `Put`, `Patch` and `Delete` extensions accept an optional `CancellationToken`
+- **http client:** `Send(HttpRequestMessage)` accepts an optional `CancellationToken`
+- **caching:** `IResponseCacheService`, `IHttpResponseSerializer.Serialize` and `FluentHttpResponse.Clone` accept an optional `CancellationToken`; response cache and logger middleware honour the request token
 
 ### Bug Fixes
 
 - **http client:** pass the request cancellation token (`WithCancellationToken`) to `HttpClient.SendAsync`, so cancelling it aborts the in-flight HTTP call instead of waiting for the client timeout
-- **http client:** add `Send(HttpRequestMessage, CancellationToken)` overload (default interface implementation, non-breaking)
+
+### BREAKING CHANGES
+
+- **http client:** `IFluentHttpClient.Send(HttpRequestMessage)` is now `Send(HttpRequestMessage, CancellationToken = default)`; custom implementations must be updated
+- **http client:** `Send(HttpRequestMessage)` no longer disposes the request message; it is owned (and disposed) by the caller
+- **caching:** `IResponseCacheService.Get`/`Set` and `IHttpResponseSerializer.Serialize` take an optional `CancellationToken`; custom implementations must be updated
+- **api:** methods which gained an optional `CancellationToken` parameter are binary breaking; recompile against 6.0
+
+## [5.0.0](https://github.com/sketch7/FluentlyHttpClient/compare/4.1.1...5.0.0) (2026-05-09)
+
+### Features
+
+- **nullability:** improved nullable reference annotations
+
+### BREAKING CHANGES
+
+- **deps:** now target .net10
+- **graphql:** remove obsolete `GqlQuery`
 
 <!-- ## [4.2.0](https://github.com/sketch7/FluentlyHttpClient/compare/4.1.0...4.2.0) (2024-10-11) -->
 

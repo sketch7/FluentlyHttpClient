@@ -36,6 +36,7 @@ Http Client for .NET with fluent APIs which are intuitive, easy to use and also 
 | 3.x     | .NET Standard 2    | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg?branch=3.x)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml) |
 | 4.x     | net8               | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg?branch=v4)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml)  |
 | 5.x     | net10              | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg?branch=v5)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml)  |
+| 6.x     | net10              | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml)            |
 
 ### NuGet
 ```
@@ -59,6 +60,7 @@ PM> Install-Package FluentlyHttpClient
   - [Basic usage](#basic-usage)
     - [Simple API](#simple-api)
     - [Fluent Request API](#fluent-request-api)
+    - [Cancellation](#cancellation)
   - [Fluent Http Client Builder](#fluent-http-client-builder)
     - [Register to Factory](#register-to-factory)
     - [Register multiple + share](#register-multiple--share)
@@ -121,6 +123,9 @@ var httpClient = fluentHttpClientFactory.Get(identifier: "platform");
 // HTTP GET + deserialize result (non-fluent API)
 Hero? hero = await httpClient.Get<Hero>("/api/heroes/azmodan");
 
+// all simple APIs accept an optional cancellation token
+Hero? hero = await httpClient.Get<Hero>("/api/heroes/azmodan", cancellationToken);
+
 // HTTP POST + deserialize result (non-fluent API)
 Hero? hero = await httpClient.Post<Hero>("/api/heroes/azmodan", new
     {
@@ -148,6 +153,19 @@ Hero? hero = await httpClient.CreateRequest("/api/heroes/azmodan")
         Title = "Lord of Sin"
     })
     .Return<Hero>(); // return deserialized result directly
+```
+
+#### Cancellation
+Set a cancellation token on the request; it cancels the HTTP call, the content read (`Return*`) and is available to middleware via `request.CancellationToken`.
+
+```cs
+Hero? hero = await httpClient.CreateRequest("/api/heroes/azmodan")
+    .WithCancellationToken(cancellationToken)
+    .Return<Hero>();
+
+// interop: send a raw `HttpRequestMessage` (the message is owned by the caller and is not disposed)
+using var request = new HttpRequestMessage(HttpMethod.Get, "/api/heroes/azmodan");
+FluentHttpResponse response = await httpClient.Send(request, cancellationToken);
 ```
 
 ### Fluent Http Client Builder
