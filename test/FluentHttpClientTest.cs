@@ -179,6 +179,53 @@ public class HttpClient
 		// Assert
 		await Should.ThrowAsync<TaskCanceledException>(() => send.WaitAsync(TimeSpan.FromSeconds(5)));
 	}
+
+	[Theory]
+	[InlineData("string")]
+	[InlineData("stream")]
+	[InlineData("bytes")]
+	public async Task ReturnAs_WithCancellationToken_CancelsSlowBodyRead(string returnAs)
+	{
+		// Arrange
+		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithTimeout(TimeSpan.FromSeconds(30))
+			.WithMessageHandler(new SlowBodyHttpMessageHandler())
+			.Build();
+		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+		var builder = httpClient.CreateRequest("/api/heroes/azmodan")
+			.WithCancellationToken(cts.Token);
+
+		// Act
+		Task send = returnAs switch
+		{
+			"string" => builder.ReturnAsString(),
+			"stream" => builder.ReturnAsStream(),
+			_ => builder.ReturnAsByteArray(),
+		};
+
+		// Assert
+		await Should.ThrowAsync<TaskCanceledException>(() => send.WaitAsync(TimeSpan.FromSeconds(5)));
+	}
+
+	[Fact]
+	public void WithCancellationToken_ExposesToken()
+	{
+		// Arrange
+		using var cts = new CancellationTokenSource();
+		var builder = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithMockMessageHandler()
+			.Build()
+			.CreateRequest("/api/heroes/azmodan");
+
+		// Act
+		builder.WithCancellationToken(cts.Token);
+
+		// Assert
+		builder.CancellationToken.ShouldBe(cts.Token);
+		builder.Build().CancellationToken.ShouldBe(cts.Token);
+	}
 }
 
 // ---- Test doubles ----
@@ -189,5 +236,34 @@ file sealed class NeverRespondingHttpMessageHandler : HttpMessageHandler
 	{
 		await Task.Delay(Timeout.Infinite, cancellationToken);
 		throw new InvalidOperationException("Unreachable.");
+	}
+}
+
+/// <summary>Responds with headers immediately, but the body never finishes streaming.</summary>
+file sealed class SlowBodyHttpMessageHandler : HttpMessageHandler
+{
+	protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+		=> Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+		{
+			Content = new NeverEndingContent(),
+			RequestMessage = request,
+		});
+}
+
+file sealed class NeverEndingContent : HttpContent
+{
+	protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+		=> SerializeToStreamAsync(stream, context, CancellationToken.None);
+
+	protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context, CancellationToken cancellationToken)
+	{
+		await stream.WriteAsync("{"u8.ToArray(), cancellationToken);
+		await Task.Delay(Timeout.Infinite, cancellationToken);
+	}
+
+	protected override bool TryComputeLength(out long length)
+	{
+		length = 0;
+		return false;
 	}
 }

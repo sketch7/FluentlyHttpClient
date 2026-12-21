@@ -65,7 +65,7 @@ public static class FluentHttpRequestBuilderExtensions
 	public static async Task<string> ReturnAsString(this FluentHttpRequestBuilder builder)
 	{
 		var response = await builder.ReturnAsResponse().ConfigureAwait(false);
-		return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+		return await response.Content.ReadAsStringAsync(builder.CancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -75,7 +75,7 @@ public static class FluentHttpRequestBuilderExtensions
 	public static async Task<Stream> ReturnAsStream(this FluentHttpRequestBuilder builder)
 	{
 		var response = await builder.ReturnAsResponse().ConfigureAwait(false);
-		return await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+		return await response.Content.ReadAsStreamAsync(builder.CancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -85,6 +85,6 @@ public static class FluentHttpRequestBuilderExtensions
 	public static async Task<byte[]> ReturnAsByteArray(this FluentHttpRequestBuilder builder)
 	{
 		var response = await builder.ReturnAsResponse().ConfigureAwait(false);
-		return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+		return await response.Content.ReadAsByteArrayAsync(builder.CancellationToken).ConfigureAwait(false);
 	}
 }

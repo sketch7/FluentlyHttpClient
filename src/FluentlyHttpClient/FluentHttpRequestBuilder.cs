@@ -65,12 +65,16 @@ public partial class FluentHttpRequestBuilder : IFluentHttpHeaderBuilder<FluentH
 	/// </summary>
 	public IDictionary<object, object> Items { get; } = new Dictionary<object, object>();
 
+	/// <summary>
+	/// Gets the cancellation token for the request, set via <see cref="WithCancellationToken"/>.
+	/// </summary>
+	public CancellationToken CancellationToken { get; private set; }
+
 	private readonly IFluentHttpClient _fluentHttpClient;
 	private HttpContent? _httpBody;
 	private static readonly Regex InterpolationRegex = InterpolationUriRegex();
 	private object? _queryParams;
 	private bool _hasSuccessStatusOrThrow;
-	private CancellationToken _cancellationToken;
 	private QueryStringOptions? _queryStringOptions;
 	private FluentHttpHeaders? _headers;
 
@@ -291,7 +295,7 @@ public partial class FluentHttpRequestBuilder : IFluentHttpHeaderBuilder<FluentH
 	/// <returns>Returns the request builder for chaining.</returns>
 	public FluentHttpRequestBuilder WithCancellationToken(CancellationToken cancellationToken)
 	{
-		_cancellationToken = cancellationToken;
+		CancellationToken = cancellationToken;
 		return this;
 	}
 
@@ -326,7 +330,7 @@ public partial class FluentHttpRequestBuilder : IFluentHttpHeaderBuilder<FluentH
 
 		if (genericResponse.IsSuccessStatusCode)
 		{
-			genericResponse.Data = await genericResponse.Content.ReadAsAsync<T>(_fluentHttpClient.Formatters, _cancellationToken)
+			genericResponse.Data = await genericResponse.Content.ReadAsAsync<T>(_fluentHttpClient.Formatters, CancellationToken)
 				.ConfigureAwait(false);
 		}
 
@@ -375,7 +379,7 @@ public partial class FluentHttpRequestBuilder : IFluentHttpHeaderBuilder<FluentH
 		return new(this, httpRequest, Items)
 		{
 			HasSuccessStatusOrThrow = _hasSuccessStatusOrThrow,
-			CancellationToken = _cancellationToken
+			CancellationToken = CancellationToken
 		};
 	}
 
