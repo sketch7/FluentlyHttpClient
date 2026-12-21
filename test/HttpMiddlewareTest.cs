@@ -53,7 +53,7 @@ public class HttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var fluentHttpClientFactory = GetNewClientFactory();
 		fluentHttpClientFactory.CreateBuilder("sketch7")
@@ -79,7 +79,7 @@ public class HttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var fluentHttpClientFactory = GetNewClientFactory();
 		fluentHttpClientFactory.CreateBuilder("sketch7")
@@ -92,7 +92,7 @@ public class HttpMiddlewareTest
 		var request = httpClient.CreateRequest("/api/heroes/azmodan").Build().Message;
 		request.Options.Set(new HttpRequestOptionsKey<string>("monster"), "orsachiottolo");
 
-		var response = await httpClient.Send(request);
+		var response = await httpClient.Send(request, TestContext.Current.CancellationToken);
 
 		response.Items.TryGetValue("request", out var requestItem);
 		response.Items.TryGetValue("monster", out var monsterItem);
@@ -106,7 +106,7 @@ public class HttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var fluentHttpClientFactory = GetNewClientFactory();
 		fluentHttpClientFactory.CreateBuilder("sketch7")
@@ -128,7 +128,7 @@ public class HttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var fluentHttpClientFactory = GetNewClientFactory();
 		fluentHttpClientFactory.CreateBuilder("sketch7")

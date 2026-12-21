@@ -10,7 +10,8 @@ public interface IHttpResponseSerializer
 	/// <summary>Serialize a <see cref="FluentHttpResponse"/> to a store object.</summary>
 	/// <typeparam name="THttpResponseStore">Type of store to serialize into.</typeparam>
 	/// <param name="response">The HTTP response to serialize.</param>
-	Task<THttpResponseStore> Serialize<THttpResponseStore>(FluentHttpResponse response) where THttpResponseStore : IHttpResponseStore, new();
+	/// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
+	Task<THttpResponseStore> Serialize<THttpResponseStore>(FluentHttpResponse response, CancellationToken cancellationToken = default) where THttpResponseStore : IHttpResponseStore, new();
 
 	/// <summary>Deserialize a store object back to a <see cref="FluentHttpResponse"/>.</summary>
 	/// <param name="item">The store object to deserialize.</param>
@@ -24,12 +25,13 @@ public class HttpResponseSerializer : IHttpResponseSerializer
 	/// Convert to a serializable object.
 	/// </summary>
 	/// <param name="response"></param>
+	/// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
 	/// <returns></returns>
-	public async Task<THttpResponseStore> Serialize<THttpResponseStore>(FluentHttpResponse response) where THttpResponseStore : IHttpResponseStore, new()
+	public async Task<THttpResponseStore> Serialize<THttpResponseStore>(FluentHttpResponse response, CancellationToken cancellationToken = default) where THttpResponseStore : IHttpResponseStore, new()
 	{
 		var message = new THttpResponseStore
 		{
-			Content = await response.Content.ReadAsStringAsync(),
+			Content = await response.Content.ReadAsStringAsync(cancellationToken),
 			ContentHeaders = new(response.Content.Headers),
 			Hash = response.GetRequestHash(),
 			ReasonPhrase = response.ReasonPhrase,

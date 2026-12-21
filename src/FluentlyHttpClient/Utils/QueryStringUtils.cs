@@ -60,7 +60,7 @@ public static class QueryStringUtils
 			if (options.ValuePerKeyFormatter != null && param is string && options.ValuePerKeyFormatter.TryGetValue((param as string)!, out var transform))
 				return transform(value);
 
-			return value.ToString()!;
+			return QueryStringOptions.DefaultValueFormatter(value);
 		}
 	}
 
@@ -96,7 +96,7 @@ public static class QueryStringUtils
 				{
 					var valueStr = collectionFormatter != null
 						? collectionFormatter(value)
-						: value.ToString();
+						: QueryStringOptions.DefaultValueFormatter(value);
 					qs = AddQueryString(key, valueStr, qs, options.ValueEncoder);
 				}
 				break;
@@ -106,11 +106,11 @@ public static class QueryStringUtils
 				{
 					var valueStr = collectionFormatter != null
 						? collectionFormatter(value)
-						: value.ToString();
+						: QueryStringOptions.DefaultValueFormatter(value);
 					if (index == 0)
 						qs = AddQueryString(key, valueStr, qs, options.ValueEncoder);
 					else
-						qs += $",{HttpUtility.UrlEncode(valueStr)}";
+						qs += $",{options.ValueEncoder(valueStr ?? string.Empty)}";
 
 					index++;
 				}

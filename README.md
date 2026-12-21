@@ -36,6 +36,7 @@ Http Client for .NET with fluent APIs which are intuitive, easy to use and also 
 | 3.x     | .NET Standard 2    | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg?branch=3.x)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml) |
 | 4.x     | net8               | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg?branch=v4)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml)  |
 | 5.x     | net10              | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg?branch=v5)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml)  |
+| 6.x     | net10              | [![CI](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml/badge.svg)](https://github.com/sketch7/FluentlyHttpClient/actions/workflows/ci.yml)            |
 
 ### NuGet
 ```
@@ -59,6 +60,7 @@ PM> Install-Package FluentlyHttpClient
   - [Basic usage](#basic-usage)
     - [Simple API](#simple-api)
     - [Fluent Request API](#fluent-request-api)
+    - [Cancellation](#cancellation)
   - [Fluent Http Client Builder](#fluent-http-client-builder)
     - [Register to Factory](#register-to-factory)
     - [Register multiple + share](#register-multiple--share)
@@ -121,11 +123,18 @@ var httpClient = fluentHttpClientFactory.Get(identifier: "platform");
 // HTTP GET + deserialize result (non-fluent API)
 Hero? hero = await httpClient.Get<Hero>("/api/heroes/azmodan");
 
+// all simple APIs accept an optional cancellation token
+Hero? hero = await httpClient.Get<Hero>("/api/heroes/azmodan", cancellationToken);
+
 // HTTP POST + deserialize result (non-fluent API)
 Hero? hero = await httpClient.Post<Hero>("/api/heroes/azmodan", new
     {
         Title = "Lord of Sin"
     });
+
+// HTTP QUERY (safe and idempotent like GET, with the query in the body) + deserialize result
+List<Hero>? heroes = await httpClient.Query<List<Hero>>("/api/heroes/search", new { Role = "assassin" });
+// or with the fluent API: .CreateRequest("/api/heroes/search").AsQuery().WithBody(...)
 ```
 
 #### Fluent Request API
@@ -148,6 +157,19 @@ Hero? hero = await httpClient.CreateRequest("/api/heroes/azmodan")
         Title = "Lord of Sin"
     })
     .Return<Hero>(); // return deserialized result directly
+```
+
+#### Cancellation
+Set a cancellation token on the request; it cancels the HTTP call, the content read (`Return*`) and is available to middleware via `request.CancellationToken`.
+
+```cs
+Hero? hero = await httpClient.CreateRequest("/api/heroes/azmodan")
+    .WithCancellationToken(cancellationToken)
+    .Return<Hero>();
+
+// interop: send a raw `HttpRequestMessage` (the message is owned by the caller and is not disposed)
+using var request = new HttpRequestMessage(HttpMethod.Get, "/api/heroes/azmodan");
+FluentHttpResponse response = await httpClient.Send(request, cancellationToken);
 ```
 
 ### Fluent Http Client Builder
@@ -227,8 +249,22 @@ httpClientBuilder.WithRequestBuilderDefaults(builder => builder.AsPut());
 httpClientBuilder.ConfigureFormatters(opts =>
     {
       opts.Default = new MessagePackMediaTypeFormatter(); // use messagepack
-      opts.Default = opts.Formatters.SystemTextJsonFormatter(); // use system.text.json
+      opts.Default = opts.Formatters.SystemTextJsonFormatter(new JsonSerializerOptions(...)); // system.text.json with custom options
       opts.Formatters.Add(new CustomFormatter());
+    });
+```
+
+##### JSON formatter
+JSON uses `SystemTextJsonMediaTypeFormatter` (System.Text.Json) by default, with `JsonSerializerDefaults.Web`
+(camelCase, case-insensitive read) - see `SystemTextJsonMediaTypeFormatter.DefaultOptions`.
+
+Newtonsoft.Json (`JsonMediaTypeFormatter` from `Microsoft.AspNet.WebApi.Client`) is no longer registered by default, opt in explicitly:
+
+```cs
+httpClientBuilder.ConfigureFormatters(opts =>
+    opts.Default = new JsonMediaTypeFormatter
+    {
+      SerializerSettings = { ContractResolver = new CamelCasePropertyNamesContractResolver() }
     });
 
 // http version - configure per-request via request builder defaults
@@ -277,6 +313,10 @@ requestBuilder.WithQueryParams(new
         opts.KeyFormatter = key => key.ToLower();
     }); // => /url?roles=warrior,assassin&take=5
 ```
+
+Values are formatted culture invariant by default (`QueryStringOptions.DefaultValueFormatter`): `bool` as `true`/`false`,
+enums by name, dates/times as ISO 8601 (`O`), numbers etc. with the invariant culture, and URL encoded (e.g. `+` as `%2b`).
+Override via `opts.WithValueFormatter(...)`, `opts.WithValuePerKeyFormatter(...)` or `opts.CollectionItemFormatter`.
 
 #### Interpolate Url
 ```cs

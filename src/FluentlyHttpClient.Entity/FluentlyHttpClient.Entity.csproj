@@ -10,7 +10,6 @@
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
-    <PackageReference Include="Newtonsoft.Json" />
     <PackageReference Include="Sketch7.Core" />
   </ItemGroup>
 

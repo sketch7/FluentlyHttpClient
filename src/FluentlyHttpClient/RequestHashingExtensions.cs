@@ -1,5 +1,5 @@
-using Newtonsoft.Json;
 using System.Collections.Specialized;
+using System.Text.Json;
 
 namespace FluentlyHttpClient;
 
@@ -75,7 +75,7 @@ public static class RequestHashingExtensions
 
 		var contentHash = string.Empty;
 		if (request.Message.Content is ObjectContent c)
-			contentHash = options?.HashBody?.Invoke(c.Value) ?? JsonConvert.SerializeObject(c.Value);
+			contentHash = options?.HashBody?.Invoke(c.Value) ?? JsonSerializer.Serialize(c.Value, c.ObjectType);
 
 		return $"method={request.Method};url={uriHash};headers={headersHash};content={contentHash}";
 	}

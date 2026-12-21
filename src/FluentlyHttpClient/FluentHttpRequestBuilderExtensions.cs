@@ -5,7 +5,6 @@ namespace FluentlyHttpClient;
 /// </summary>
 public static class FluentHttpRequestBuilderExtensions
 {
-	private static readonly HttpMethod HttpMethodPatch = new("Patch");
 	#region HttpMethods
 
 	/// <summary>
@@ -54,7 +53,13 @@ public static class FluentHttpRequestBuilderExtensions
 	/// Set request method as <c>Patch</c>.
 	/// </summary>
 	/// <returns>Returns request builder for chaining.</returns>
-	public static FluentHttpRequestBuilder AsPatch(this FluentHttpRequestBuilder builder) => builder.WithMethod(HttpMethodPatch);
+	public static FluentHttpRequestBuilder AsPatch(this FluentHttpRequestBuilder builder) => builder.WithMethod(HttpMethod.Patch);
+
+	/// <summary>
+	/// Set request method as <c>Query</c>: a safe, idempotent request that, unlike <c>Get</c>, carries its query in the body.
+	/// </summary>
+	/// <returns>Returns request builder for chaining.</returns>
+	public static FluentHttpRequestBuilder AsQuery(this FluentHttpRequestBuilder builder) => builder.WithMethod(HttpMethod.Query);
 
 	#endregion
 
@@ -65,7 +70,7 @@ public static class FluentHttpRequestBuilderExtensions
 	public static async Task<string> ReturnAsString(this FluentHttpRequestBuilder builder)
 	{
 		var response = await builder.ReturnAsResponse().ConfigureAwait(false);
-		return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+		return await response.Content.ReadAsStringAsync(builder.CancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -75,7 +80,7 @@ public static class FluentHttpRequestBuilderExtensions
 	public static async Task<Stream> ReturnAsStream(this FluentHttpRequestBuilder builder)
 	{
 		var response = await builder.ReturnAsResponse().ConfigureAwait(false);
-		return await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+		return await response.Content.ReadAsStreamAsync(builder.CancellationToken).ConfigureAwait(false);
 	}
 
 	/// <summary>
@@ -85,6 +90,6 @@ public static class FluentHttpRequestBuilderExtensions
 	public static async Task<byte[]> ReturnAsByteArray(this FluentHttpRequestBuilder builder)
 	{
 		var response = await builder.ReturnAsResponse().ConfigureAwait(false);
-		return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+		return await response.Content.ReadAsByteArrayAsync(builder.CancellationToken).ConfigureAwait(false);
 	}
 }

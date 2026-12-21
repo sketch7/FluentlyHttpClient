@@ -24,9 +24,10 @@ public class RemoteResponseCacheService : IResponseCacheService
 	}
 
 	/// <inheritdoc />
-	public async Task<FluentHttpResponse?> Get(string hash)
+	public async Task<FluentHttpResponse?> Get(string hash, CancellationToken cancellationToken = default)
 	{
 		var id = await hash.ComputeHash();
+		// the factory task is cached and shared, so it must not observe a per-call token
 		var cachedTask = _cache.GetOrCreate(id, async _ =>
 		{
 			var item = await _dbContext.HttpResponses.FindAsync(id);
@@ -36,17 +37,17 @@ public class RemoteResponseCacheService : IResponseCacheService
 			return await _serializer.Deserialize(item);
 		});
 		var result = cachedTask != null ? await cachedTask : null;
-		return result != null ? await result.Clone() : null;
+		return result != null ? await result.Clone(cancellationToken) : null;
 	}
 
 	/// <inheritdoc />
-	public async Task Set(string hash, FluentHttpResponse response)
+	public async Task Set(string hash, FluentHttpResponse response, CancellationToken cancellationToken = default)
 	{
-		var item = await _serializer.Serialize<HttpResponseEntity>(response);
+		var item = await _serializer.Serialize<HttpResponseEntity>(response, cancellationToken);
 		item.Id = await hash.ComputeHash();
 
-		await _dbContext.HttpResponses.AddAsync(item);
-		await _dbContext.Commit();
+		await _dbContext.HttpResponses.AddAsync(item, cancellationToken);
+		await _dbContext.Commit(cancellationToken);
 
 		await _cache.Set(item.Id, Task.FromResult(response));
 	}

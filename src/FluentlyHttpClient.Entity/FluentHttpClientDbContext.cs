@@ -26,5 +26,5 @@ public class FluentHttpClientDbContext : DbContext
 	public Task Initialize() => Database.MigrateAsync();
 
 	/// <summary>Persist pending changes to the database.</summary>
-	public Task Commit() => SaveChangesAsync();
+	public Task Commit(CancellationToken cancellationToken = default) => SaveChangesAsync(cancellationToken);
 }

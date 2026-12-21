@@ -10,7 +10,7 @@ public class HttpResponseSerializerTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When(HttpMethod.Post, "http://local.sketch7.io:5000/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan', 'title': 'Lord of Sin' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\", \"title\": \"Lord of Sin\" }");
 
 		var fluentHttpClientFactory = ServiceTestUtil.GetNewClientFactory();
 		fluentHttpClientFactory.CreateBuilder("sketch7")

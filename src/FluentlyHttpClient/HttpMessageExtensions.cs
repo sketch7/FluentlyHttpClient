@@ -7,7 +7,8 @@ internal static class HttpMessageExtensions
 
 	internal static FluentHttpRequest ToFluentHttpRequest(
 		this HttpRequestMessage request,
-		FluentHttpClient client
+		FluentHttpClient client,
+		CancellationToken cancellationToken = default
 	)
 	{
 		var builder = client
@@ -25,7 +26,10 @@ internal static class HttpMessageExtensions
 				builder.WithItem(prop.Key, prop.Value);
 		}
 
-		return new(builder, request);
+		return new(builder, request)
+		{
+			CancellationToken = cancellationToken,
+		};
 	}
 
 	internal static string? GetRequestId(this HttpRequestMessage request)

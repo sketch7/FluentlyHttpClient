@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Primitives;
 using System.Collections;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace FluentlyHttpClient;
 
@@ -39,6 +41,7 @@ public record FluentHttpHeadersOptions
 /// <summary>
 /// Collection of headers and their values.
 /// </summary>
+[JsonConverter(typeof(FluentHttpHeadersJsonConverter))]
 public partial class FluentHttpHeaders : IFluentHttpHeaderBuilder<FluentHttpHeaders>, IEnumerable<KeyValuePair<string, string?[]?>>
 {
 	private static readonly FluentHttpHeadersOptions DefaultOptions = new();
@@ -459,5 +462,36 @@ public partial class FluentHttpHeaders
 	{
 		get => Get(HeaderTypes.XForwardedHost);
 		set => this[HeaderTypes.XForwardedHost] = value is null ? null : [value];
+	}
+}
+
+/// <summary>
+/// System.Text.Json converter for <see cref="FluentHttpHeaders"/>, serialized as an object of header name to values e.g. <c>{"Accept":["json"]}</c>.
+/// </summary>
+public sealed class FluentHttpHeadersJsonConverter : JsonConverter<FluentHttpHeaders>
+{
+	/// <inheritdoc />
+	public override FluentHttpHeaders? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+	{
+		var data = JsonSerializer.Deserialize<Dictionary<string, string?[]?>>(ref reader, options);
+		if (data is null)
+			return null;
+
+		var headers = new FluentHttpHeaders();
+		foreach (var (key, value) in data)
+			headers[key] = value;
+		return headers;
+	}
+
+	/// <inheritdoc />
+	public override void Write(Utf8JsonWriter writer, FluentHttpHeaders value, JsonSerializerOptions options)
+	{
+		writer.WriteStartObject();
+		foreach (var (key, values) in value)
+		{
+			writer.WritePropertyName(key);
+			JsonSerializer.Serialize(writer, values, options);
+		}
+		writer.WriteEndObject();
 	}
 }

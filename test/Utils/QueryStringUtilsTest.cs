@@ -192,4 +192,81 @@ public class QueryStringUtils_ToQueryString
 		Assert.Equal("heroName=yas%2cuo&level=100", result);
 	}
 
+	public static TheoryData<object, string> DefaultValueFormats => new()
+	{
+		{ true, "true" },
+		{ false, "false" },
+		{ 1.5m, "1.5" },
+		{ 1.5d, "1.5" },
+		{ 1234567, "1234567" },
+		{ HeroRole.Assassin, "Assassin" },
+		{ new DateTime(2026, 12, 21, 13, 45, 30, DateTimeKind.Utc), "2026-12-21T13%3a45%3a30.0000000Z" },
+		{ new DateTimeOffset(2026, 12, 21, 13, 45, 30, TimeSpan.FromHours(1)), "2026-12-21T13%3a45%3a30.0000000%2b01%3a00" },
+		{ new DateOnly(2026, 12, 21), "2026-12-21" },
+		{ Guid.Parse("0b9f6a3e-9f1e-4b7a-9d3a-2f1c7e5a8b11"), "0b9f6a3e-9f1e-4b7a-9d3a-2f1c7e5a8b11" },
+		{ "a+b@sketch7.com", "a%2bb%40sketch7.com" },
+	};
+
+	[Theory]
+	[MemberData(nameof(DefaultValueFormats))]
+	public void ShouldFormatValueInvariant(object value, string expected)
+	{
+		// Arrange
+		var queryCollection = new Dictionary<string, object> { { "value", value } };
+
+		// Act
+		var result = WithCulture("de-DE", () => queryCollection.ToQueryString());
+
+		// Assert
+		result.ShouldBe($"value={expected}");
+	}
+
+	[Theory]
+	[InlineData(QueryStringCollectionMode.KeyPerValue, "values=1.5&values=true")]
+	[InlineData(QueryStringCollectionMode.CommaSeparated, "values=1.5,true")]
+	public void ShouldFormatCollectionValueInvariant(QueryStringCollectionMode mode, string expected)
+	{
+		// Arrange
+		var queryCollection = new Dictionary<string, object> { { "values", new object[] { 1.5m, true } } };
+
+		// Act
+		var result = WithCulture("de-DE", () => queryCollection.ToQueryString(opts => opts.CollectionMode = mode));
+
+		// Assert
+		result.ShouldBe(expected);
+	}
+
+	[Fact]
+	public void ValueFormatter_OverridesDefault()
+	{
+		var queryCollection = new Dictionary<string, object> { { "exact", true } };
+
+		var result = queryCollection.ToQueryString(opts => opts.WithValueFormatter(x => x.ToString()!.ToUpperInvariant()));
+
+		result.ShouldBe("exact=TRUE");
+	}
+
+	[Fact]
+	public void ValuePerKeyFormatter_OverridesDefault()
+	{
+		var queryCollection = new Dictionary<string, object> { { "exact", true }, { "other", true } };
+
+		var result = queryCollection.ToQueryString(opts => opts.WithValuePerKeyFormatter(new() { ["exact"] = _ => "1" }));
+
+		result.ShouldBe("exact=1&other=true");
+	}
+
+	private static T WithCulture<T>(string culture, Func<T> action)
+	{
+		var original = System.Globalization.CultureInfo.CurrentCulture;
+		try
+		{
+			System.Globalization.CultureInfo.CurrentCulture = new(culture);
+			return action();
+		}
+		finally
+		{
+			System.Globalization.CultureInfo.CurrentCulture = original;
+		}
+	}
 }

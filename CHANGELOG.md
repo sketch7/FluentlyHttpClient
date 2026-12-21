@@ -1,6 +1,46 @@
 # Fluently Http Changelog
 
-[_vNext_](https://github.com/sketch7/FluentlyHttpClient/compare/4.0.1...4.1.0) (2024-X-X)
+[_vNext_](https://github.com/sketch7/FluentlyHttpClient/compare/6.0.0...6.1.0) (202X-X-X)
+
+## [6.0.0](https://github.com/sketch7/FluentlyHttpClient/compare/5.0.0...6.0.0) (2026-X-X)
+
+### Features
+
+- **request builder:** expose `CancellationToken` (set via `WithCancellationToken`)
+- **request builder:** `ReturnAsString`, `ReturnAsStream` and `ReturnAsByteArray` honour the request cancellation token
+- **http client:** `Get`, `Post`, `Put`, `Patch` and `Delete` extensions accept an optional `CancellationToken`
+- **http client:** `Send(HttpRequestMessage)` accepts an optional `CancellationToken`
+- **http client:** HTTP `QUERY` support: `AsQuery()` request builder method and `Query<T>(uri, data)` simple API
+- **caching:** `IResponseCacheService`, `IHttpResponseSerializer.Serialize` and `FluentHttpResponse.Clone` accept an optional `CancellationToken`; response cache and logger middleware honour the request token
+
+### Bug Fixes
+
+- **http client:** pass the request cancellation token (`WithCancellationToken`) to `HttpClient.SendAsync`, so cancelling it aborts the in-flight HTTP call instead of waiting for the client timeout
+
+### BREAKING CHANGES
+
+- **formatters:** System.Text.Json (`SystemTextJsonMediaTypeFormatter`) is the default JSON formatter, with `JsonSerializerDefaults.Web` (camelCase, case-insensitive read); the Newtonsoft `JsonMediaTypeFormatter` is no longer registered (`Formatters.JsonFormatter` is `null`) - add it explicitly to opt in (see README)
+- **formatters:** `SystemTextJsonMediaTypeFormatter` default options changed from camelCase-only to `JsonSerializerDefaults.Web`; it now also handles `text/json`, any type (e.g. anonymous bodies) and empty bodies (returns `default`)
+- **caching:** request hash body content is serialized with System.Text.Json, so request hashes change (existing cache entries will miss)
+- **entity:** `DataSerializer` uses System.Text.Json (stored headers/request message format changed); existing cached rows may not deserialize - clear the cache table when upgrading. No direct `Newtonsoft.Json` dependency
+- **headers:** `FluentHttpHeaders` serializes with System.Text.Json as an object (`{"Accept":["json"]}`) via `FluentHttpHeadersJsonConverter`
+- **query string:** values are formatted culture invariant by default (`QueryStringOptions.DefaultValueFormatter`): `bool` as `true`/`false` (was `True`/`False`), dates/times as ISO 8601 `O`, numbers etc. with the invariant culture (was current culture), enums by name (unchanged); also for collection items. Comma-separated collection items use the configured `ValueEncoder` (was always `HttpUtility.UrlEncode`)
+- **http client:** `IFluentHttpClient.Send(HttpRequestMessage)` is now `Send(HttpRequestMessage, CancellationToken = default)`; custom implementations must be updated
+- **http client:** `Send(HttpRequestMessage)` no longer disposes the request message; it is owned (and disposed) by the caller
+- **request builder:** `AsPatch()` sends the standard `PATCH` method (`HttpMethod.Patch`), was `Patch`; servers matching the method case-sensitively now receive `PATCH`
+- **caching:** `IResponseCacheService.Get`/`Set` and `IHttpResponseSerializer.Serialize` take an optional `CancellationToken`; custom implementations must be updated
+- **api:** methods which gained an optional `CancellationToken` parameter are binary breaking; recompile against 6.0
+
+## [5.0.0](https://github.com/sketch7/FluentlyHttpClient/compare/4.1.1...5.0.0) (2026-05-09)
+
+### Features
+
+- **nullability:** improved nullable reference annotations
+
+### BREAKING CHANGES
+
+- **deps:** now target .net10
+- **graphql:** remove obsolete `GqlQuery`
 
 <!-- ## [4.2.0](https://github.com/sketch7/FluentlyHttpClient/compare/4.1.0...4.2.0) (2024-10-11) -->
 

@@ -65,7 +65,10 @@ public class Benchmarking
 			;
 
 		_jsonHttpClient = clientBuilder
-			.ConfigureFormatters(x => x.Default = x.Formatters.JsonFormatter)
+			.ConfigureFormatters(x => x.Default = new System.Net.Http.Formatting.JsonMediaTypeFormatter
+			{
+				SerializerSettings = { ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver() },
+			}) // newtonsoft (opt-in)
 			.Build();
 
 		_messagePackHttpClient = clientBuilder.WithIdentifier("msgpacks")
