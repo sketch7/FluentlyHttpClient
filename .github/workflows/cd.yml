@@ -48,15 +48,31 @@ jobs:
     uses: sketch7/.github/.github/workflows/dotnet-publish.yml@dotnet-libs-v3
     with:
       force-preid: ${{ github.event.inputs.force-prerelease == 'true' }}
-      # nuget.org Trusted Publishing (policy: workflow cd.yml); org variable holding the devops account's profile name
-      nuget-user: ${{ vars.NUGET_USER }}
+      # packs only; the push job below publishes with nuget.org Trusted Publishing
+      nuget-trusted-publishing: true
+
+  push:
+    name: Push
+    needs: publish
+    if: needs.publish.result == 'success' && needs.publish.outputs.skipPublish != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # NuGet only accepts the Trusted Publishing login from this repo's workflow (policy: sketch7/FluentlyHttpClient, cd.yml)
+    permissions:
+      id-token: write
+    steps:
+      - uses: sketch7/.github/.github/actions/nuget-trusted-push@dotnet-libs-v3
+        with:
+          nuget-user: ${{ vars.NUGET_USER }} # nuget.org profile name of the policy creator
 
   prepare-release:
     name: Prepare Release
-    needs: publish
+    needs: [publish, push]
     # Only on push to main (not workflow branch, not manual dispatch, not stable branches)
     if: |
+      !cancelled() &&
       needs.publish.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.push.result) &&
       github.event_name == 'push' &&
       github.ref_name == 'main'
     uses: sketch7/.github/.github/workflows/prepare-release.yml@release-v2
@@ -67,8 +83,11 @@ jobs:
 
   release:
     name: Release
-    needs: publish
-    if: needs.publish.result == 'success'
+    needs: [publish, push]
+    if: |
+      !cancelled() &&
+      needs.publish.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.push.result)
     uses: sketch7/.github/.github/workflows/create-release.yml@release-v2
     with:
       version: ${{ needs.publish.outputs.version }}
