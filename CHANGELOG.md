@@ -23,6 +23,7 @@
 - **caching:** request hash body content is serialized with System.Text.Json, so request hashes change (existing cache entries will miss)
 - **entity:** `DataSerializer` uses System.Text.Json (stored headers/request message format changed); existing cached rows may not deserialize - clear the cache table when upgrading. No direct `Newtonsoft.Json` dependency
 - **headers:** `FluentHttpHeaders` serializes with System.Text.Json as an object (`{"Accept":["json"]}`) via `FluentHttpHeadersJsonConverter`
+- **query string:** values are formatted culture invariant by default (`QueryStringOptions.DefaultValueFormatter`): `bool` as `true`/`false` (was `True`/`False`), dates/times as ISO 8601 `O`, numbers etc. with the invariant culture (was current culture), enums by name (unchanged); also for collection items. Comma-separated collection items use the configured `ValueEncoder` (was always `HttpUtility.UrlEncode`)
 - **http client:** `IFluentHttpClient.Send(HttpRequestMessage)` is now `Send(HttpRequestMessage, CancellationToken = default)`; custom implementations must be updated
 - **http client:** `Send(HttpRequestMessage)` no longer disposes the request message; it is owned (and disposed) by the caller
 - **caching:** `IResponseCacheService.Get`/`Set` and `IHttpResponseSerializer.Serialize` take an optional `CancellationToken`; custom implementations must be updated

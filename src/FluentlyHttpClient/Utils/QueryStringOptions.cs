@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Web;
 
 namespace FluentlyHttpClient;
@@ -36,6 +37,23 @@ public record QueryStringOptions
 	/// Default ValueEncoder.
 	/// </summary>
 	public static readonly Func<string, string> DefaultValueEncoder = HttpEncode;
+
+	/// <summary>
+	/// Default value formatter (culture invariant), used when no value/item formatter is configured:
+	/// <c>bool</c> as <c>true</c>/<c>false</c>, enums by name, dates/times as ISO 8601 (<c>"O"</c>),
+	/// other <see cref="IFormattable"/> (numbers, guids, etc...) with the invariant culture, otherwise <c>ToString()</c>.
+	/// </summary>
+	public static readonly Func<object, string> DefaultValueFormatter = FormatValue;
+
+	private static string FormatValue(object value) => value switch
+	{
+		string str => str,
+		bool b => b ? "true" : "false",
+		Enum e => e.ToString(),
+		DateTime or DateTimeOffset or DateOnly or TimeOnly => ((IFormattable)value).ToString("O", CultureInfo.InvariantCulture),
+		IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+		_ => value.ToString() ?? string.Empty,
+	};
 
 	/// <summary>Debugger display string.</summary>
 	protected string DebuggerDisplay => $"CollectionMode: '{CollectionMode}'";

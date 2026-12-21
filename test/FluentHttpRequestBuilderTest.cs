@@ -134,6 +134,24 @@ public class RequestBuilder_WithUri
 
 public class RequestBuilder_WithQueryParams
 {
+	[Theory]
+	[InlineData(QueryStringCollectionMode.KeyPerValue, "/users?email=a%2bb%40sketch7.com&exact=true&max=1.5&roles=admin&roles=dev")]
+	[InlineData(QueryStringCollectionMode.CommaSeparated, "/users?email=a%2bb%40sketch7.com&exact=true&max=1.5&roles=admin,dev")]
+	public void AnonymousObject_FormatsValuesAndCollections(QueryStringCollectionMode mode, string expected)
+	{
+		var builder = GetNewRequestBuilder();
+		var request = builder.WithUri("/users")
+			.WithQueryParams(new
+			{
+				Email = "a+b@sketch7.com",
+				Exact = true,
+				Max = 1.5m,
+				Roles = new[] { "admin", "dev" },
+			}, opts => opts.CollectionMode = mode).Build();
+
+		request.Uri!.OriginalString.ShouldBe(expected);
+	}
+
 	[Fact]
 	public void AddQuery()
 	{

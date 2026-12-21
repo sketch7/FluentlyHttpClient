@@ -310,6 +310,10 @@ requestBuilder.WithQueryParams(new
     }); // => /url?roles=warrior,assassin&take=5
 ```
 
+Values are formatted culture invariant by default (`QueryStringOptions.DefaultValueFormatter`): `bool` as `true`/`false`,
+enums by name, dates/times as ISO 8601 (`O`), numbers etc. with the invariant culture, and URL encoded (e.g. `+` as `%2b`).
+Override via `opts.WithValueFormatter(...)`, `opts.WithValuePerKeyFormatter(...)` or `opts.CollectionItemFormatter`.
+
 #### Interpolate Url
 ```cs
 requestBuilder.WithUri("{Language}/heroes/{Hero}", new
