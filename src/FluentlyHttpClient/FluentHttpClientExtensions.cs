@@ -17,7 +17,7 @@ public static class FluentHttpClientExtensions
 		=> client.CreateRequest(uri)
 			.AsGet()
 			.WithSuccessStatus()
-			.WithCancellationToken(cancellationToken)
+			.WithCancellationTokenIfSet(cancellationToken)
 			.Return<T>();
 
 	/// <summary>
@@ -35,7 +35,7 @@ public static class FluentHttpClientExtensions
 			.AsPost()
 			.WithSuccessStatus()
 			.WithBody(data, contentType)
-			.WithCancellationToken(cancellationToken)
+			.WithCancellationTokenIfSet(cancellationToken)
 			.Return<T>();
 
 	/// <summary>
@@ -53,7 +53,7 @@ public static class FluentHttpClientExtensions
 			.AsPut()
 			.WithSuccessStatus()
 			.WithBody(data, contentType)
-			.WithCancellationToken(cancellationToken)
+			.WithCancellationTokenIfSet(cancellationToken)
 			.Return<T>();
 
 	/// <summary>
@@ -71,7 +71,7 @@ public static class FluentHttpClientExtensions
 			.AsPatch()
 			.WithSuccessStatus()
 			.WithBody(data, contentType)
-			.WithCancellationToken(cancellationToken)
+			.WithCancellationTokenIfSet(cancellationToken)
 			.Return<T>();
 
 	/// <summary>
@@ -89,6 +89,10 @@ public static class FluentHttpClientExtensions
 			.AsDelete()
 			.WithSuccessStatus()
 			.WithBody(data, contentType)
-			.WithCancellationToken(cancellationToken)
+			.WithCancellationTokenIfSet(cancellationToken)
 			.Return<T>();
+
+	// no token passed keeps the one from the request builder defaults
+	private static FluentHttpRequestBuilder WithCancellationTokenIfSet(this FluentHttpRequestBuilder builder, CancellationToken cancellationToken)
+		=> cancellationToken.CanBeCanceled ? builder.WithCancellationToken(cancellationToken) : builder;
 }

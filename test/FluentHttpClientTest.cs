@@ -162,6 +162,27 @@ public class HttpClient
 	}
 
 	[Fact]
+	public async Task Get_WithoutToken_KeepsTheRequestBuilderDefaultsToken()
+	{
+		// Arrange
+		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithTimeout(TimeSpan.FromSeconds(30))
+			.WithMessageHandler(new NeverRespondingHttpMessageHandler())
+			.WithRequestBuilderDefaults(builder => builder.WithCancellationToken(cts.Token))
+			.Build();
+
+		// Act
+#pragma warning disable xUnit1051 // no token on purpose: the defaults' token must apply
+		var get = httpClient.Get<Hero>("/api/heroes/azmodan");
+#pragma warning restore xUnit1051
+
+		// Assert
+		await Should.ThrowAsync<TaskCanceledException>(() => get.WaitAsync(TimeSpan.FromSeconds(5)));
+	}
+
+	[Fact]
 	public async Task Send_HttpRequestMessage_WithCancellationToken_CancelsInFlightRequest()
 	{
 		// Arrange
