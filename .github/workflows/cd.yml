@@ -48,8 +48,8 @@ jobs:
     uses: sketch7/.github/.github/workflows/dotnet-publish.yml@dotnet-libs-v3
     with:
       force-preid: ${{ github.event.inputs.force-prerelease == 'true' }}
-    secrets:
-      nuget-auth-token: ${{ secrets.NUGET_KEY }}
+      # nuget.org Trusted Publishing (policy: workflow cd.yml); org variable holding the devops account's profile name
+      nuget-user: ${{ vars.NUGET_USER }}
 
   prepare-release:
     name: Prepare Release
