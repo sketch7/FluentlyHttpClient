@@ -226,6 +226,26 @@ public class HttpClient
 		builder.CancellationToken.ShouldBe(cts.Token);
 		builder.Build().CancellationToken.ShouldBe(cts.Token);
 	}
+
+	[Fact]
+	public async Task Send_HttpRequestMessage_DoesNotDisposeCallerMessage()
+	{
+		// Arrange
+		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithMockMessageHandler()
+			.Build();
+		using var request = new HttpRequestMessage(HttpMethod.Post, "/api/heroes")
+		{
+			Content = new StringContent("azmodan"),
+		};
+
+		// Act
+		await httpClient.Send(request, TestContext.Current.CancellationToken);
+
+		// Assert
+		(await request.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)).ShouldBe("azmodan");
+	}
 }
 
 // ---- Test doubles ----

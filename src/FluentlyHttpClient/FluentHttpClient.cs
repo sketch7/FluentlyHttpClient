@@ -75,6 +75,7 @@ public interface IFluentHttpClient : IDisposable
 	/// <summary>
 	/// Send HTTP request.
 	/// <para>NOTE: This is only for interoperability, ideally use the Fluently overloads.</para>
+	/// <para>The request message is owned by the caller and is not disposed.</para>
 	/// </summary>
 	/// <param name="request">HTTP request to send.</param>
 	/// <param name="cancellationToken">Cancellation token to cancel the HTTP request.</param>
@@ -199,7 +200,6 @@ public class FluentHttpClient : IFluentHttpClient
 
 		var requestId = request.AddRequestId();
 		await RawHttpClient.SendAsync(request, cancellationToken);
-		request.Dispose(); // todo: since consumer is passing request message leave it up to him or not? or make global config ShouldDisposeMessageOnSend or so
 		var executionContext = _requestTracker.Pop(requestId);
 		return executionContext.Response;
 	}
