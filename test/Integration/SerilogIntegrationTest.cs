@@ -23,7 +23,7 @@ public class SerilogIntegrationTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When(HttpMethod.Post, "https://sketch7.com/api/heroes")
-			.Respond("application/json", "{ 'name': 'Azmodan', 'title': 'Lord of Sin' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\", \"title\": \"Lord of Sin\" }");
 
 		var fluentHttpClientFactory = BuildContainer()
 			.GetRequiredService<IFluentHttpClientFactory>();

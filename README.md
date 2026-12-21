@@ -245,8 +245,22 @@ httpClientBuilder.WithRequestBuilderDefaults(builder => builder.AsPut());
 httpClientBuilder.ConfigureFormatters(opts =>
     {
       opts.Default = new MessagePackMediaTypeFormatter(); // use messagepack
-      opts.Default = opts.Formatters.SystemTextJsonFormatter(); // use system.text.json
+      opts.Default = opts.Formatters.SystemTextJsonFormatter(new JsonSerializerOptions(...)); // system.text.json with custom options
       opts.Formatters.Add(new CustomFormatter());
+    });
+```
+
+##### JSON formatter
+JSON uses `SystemTextJsonMediaTypeFormatter` (System.Text.Json) by default, with `JsonSerializerDefaults.Web`
+(camelCase, case-insensitive read) - see `SystemTextJsonMediaTypeFormatter.DefaultOptions`.
+
+Newtonsoft.Json (`JsonMediaTypeFormatter` from `Microsoft.AspNet.WebApi.Client`) is no longer registered by default, opt in explicitly:
+
+```cs
+httpClientBuilder.ConfigureFormatters(opts =>
+    opts.Default = new JsonMediaTypeFormatter
+    {
+      SerializerSettings = { ContractResolver = new CamelCasePropertyNamesContractResolver() }
     });
 
 // http version - configure per-request via request builder defaults

@@ -1,5 +1,5 @@
+using FluentlyHttpClient.MediaFormatters;
 using FluentlyHttpClient.Middleware;
-using Newtonsoft.Json.Serialization;
 
 namespace FluentlyHttpClient;
 
@@ -72,9 +72,15 @@ public class FormatterOptions
 	/// <summary>
 	/// Initializes formatter options with the default settings.
 	/// </summary>
+	/// <remarks>
+	/// JSON uses <see cref="SystemTextJsonMediaTypeFormatter"/> (System.Text.Json, web defaults).
+	/// The Newtonsoft <see cref="JsonMediaTypeFormatter"/> is not registered by default; add it explicitly to opt in.
+	/// </remarks>
 	public FormatterOptions()
 	{
-		Formatters.JsonFormatter.SerializerSettings.ContractResolver = new CamelCasePropertyNamesContractResolver();
+		if (Formatters.JsonFormatter is { } newtonsoftFormatter)
+			Formatters.Remove(newtonsoftFormatter);
+		Formatters.Insert(0, new SystemTextJsonMediaTypeFormatter());
 	}
 
 	/// <summary>

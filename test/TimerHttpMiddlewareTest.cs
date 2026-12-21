@@ -9,7 +9,7 @@ public class TimerHttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
 			.WithBaseUrl("https://sketch7.com")
@@ -30,7 +30,7 @@ public class TimerHttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
 			.WithBaseUrl("https://sketch7.com")

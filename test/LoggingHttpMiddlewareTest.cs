@@ -11,7 +11,7 @@ public class LoggingHttpMiddlewareTest
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var fluentHttpClientFactory = GetNewClientFactory();
 		var httpClient = fluentHttpClientFactory.CreateBuilder("sketch7")

@@ -3,15 +3,21 @@ using System.Text.Json;
 
 namespace FluentlyHttpClient.MediaFormatters;
 
-// todo: move to separate lib?
-/// <summary>Media type formatter that uses <c>System.Text.Json</c> for JSON serialization.</summary>
+/// <summary>Media type formatter that uses <c>System.Text.Json</c> for JSON serialization (default JSON formatter).</summary>
 public class SystemTextJsonMediaTypeFormatter : MediaTypeFormatter
 {
-	private const string MediaType = "application/json";
-	private readonly JsonSerializerOptions _options;
+	/// <summary>
+	/// Default serializer options (<see cref="JsonSerializerDefaults.Web"/>: camelCase, case-insensitive read, numbers from strings).
+	/// </summary>
+	public static JsonSerializerOptions DefaultOptions { get; } = new(JsonSerializerDefaults.Web);
 
 	/// <summary>
-	/// Initializes a new instance with default formatter resolver.
+	/// Gets the serializer options used by this formatter.
+	/// </summary>
+	public JsonSerializerOptions SerializerOptions { get; }
+
+	/// <summary>
+	/// Initializes a new instance with <see cref="DefaultOptions"/>.
 	/// </summary>
 	public SystemTextJsonMediaTypeFormatter()
 		: this(null)
@@ -19,51 +25,62 @@ public class SystemTextJsonMediaTypeFormatter : MediaTypeFormatter
 	}
 
 	/// <summary>
-	/// Initializes a new instance with the provided formatter resolver.
+	/// Initializes a new instance with the provided serializer options.
 	/// </summary>
-	/// <param name="options"></param>
+	/// <param name="options">Serializer options (defaults to <see cref="DefaultOptions"/>).</param>
 	public SystemTextJsonMediaTypeFormatter(JsonSerializerOptions? options)
 	{
-		SupportedMediaTypes.Add(new(MediaType));
-		_options = options ?? new JsonSerializerOptions
-		{
-			PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-		};
+		SupportedMediaTypes.Add(new("application/json"));
+		SupportedMediaTypes.Add(new("text/json"));
+		SerializerOptions = options ?? DefaultOptions;
 	}
 
 	/// <inheritdoc />
 	public override bool CanReadType(Type type)
 	{
 		ArgumentNullException.ThrowIfNull(type, nameof(type));
-		return IsAllowedType(type);
+		return true;
 	}
 
 	/// <inheritdoc />
 	public override bool CanWriteType(Type type)
 	{
 		ArgumentNullException.ThrowIfNull(type, nameof(type));
-		return IsAllowedType(type);
+		return true;
 	}
 
-	private static bool IsAllowedType(Type t)
+	/// <inheritdoc />
+	public override Task<object?> ReadFromStreamAsync(Type type, Stream readStream, HttpContent content, IFormatterLogger formatterLogger)
+		=> ReadFromStreamAsync(type, readStream, content, formatterLogger, CancellationToken.None);
+
+	/// <inheritdoc />
+	public override async Task<object?> ReadFromStreamAsync(
+		Type type,
+		Stream readStream,
+		HttpContent content,
+		IFormatterLogger formatterLogger,
+		CancellationToken cancellationToken
+	)
 	{
-		if (t is { IsAbstract: false, IsInterface: false, IsNotPublic: false })
-			return true;
+		if (content?.Headers.ContentLength == 0)
+			return GetDefaultValueForType(type);
 
-		if (typeof(IEnumerable<>).IsAssignableFrom(t))
-			return true;
-
-		return false;
+		return await JsonSerializer.DeserializeAsync(readStream, type, SerializerOptions, cancellationToken).ConfigureAwait(false);
 	}
 
 	/// <inheritdoc />
-	public override async Task<object?> ReadFromStreamAsync(Type type, Stream readStream, HttpContent content, IFormatterLogger formatterLogger)
-		=> await JsonSerializer.DeserializeAsync(readStream, type, _options);
+	public override Task WriteToStreamAsync(Type type, object? value, Stream writeStream, HttpContent content, TransportContext transportContext)
+		=> WriteToStreamAsync(type, value, writeStream, content, transportContext, CancellationToken.None);
 
 	/// <inheritdoc />
-	public override async Task WriteToStreamAsync(Type type, object value, Stream writeStream, HttpContent content,
-		TransportContext transportContext)
-		=> await JsonSerializer.SerializeAsync(writeStream, value, type, _options);
+	public override Task WriteToStreamAsync(
+		Type type,
+		object? value,
+		Stream writeStream,
+		HttpContent content,
+		TransportContext transportContext,
+		CancellationToken cancellationToken
+	) => JsonSerializer.SerializeAsync(writeStream, value, type, SerializerOptions, cancellationToken);
 }
 
 /// <summary>Extension methods for <see cref="MediaTypeFormatterCollection"/> to register additional formatters.</summary>

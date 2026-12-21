@@ -18,6 +18,11 @@
 
 ### BREAKING CHANGES
 
+- **formatters:** System.Text.Json (`SystemTextJsonMediaTypeFormatter`) is the default JSON formatter, with `JsonSerializerDefaults.Web` (camelCase, case-insensitive read); the Newtonsoft `JsonMediaTypeFormatter` is no longer registered (`Formatters.JsonFormatter` is `null`) - add it explicitly to opt in (see README)
+- **formatters:** `SystemTextJsonMediaTypeFormatter` default options changed from camelCase-only to `JsonSerializerDefaults.Web`; it now also handles `text/json`, any type (e.g. anonymous bodies) and empty bodies (returns `default`)
+- **caching:** request hash body content is serialized with System.Text.Json, so request hashes change (existing cache entries will miss)
+- **entity:** `DataSerializer` uses System.Text.Json (stored headers/request message format changed); existing cached rows may not deserialize - clear the cache table when upgrading. No direct `Newtonsoft.Json` dependency
+- **headers:** `FluentHttpHeaders` serializes with System.Text.Json as an object (`{"Accept":["json"]}`) via `FluentHttpHeadersJsonConverter`
 - **http client:** `IFluentHttpClient.Send(HttpRequestMessage)` is now `Send(HttpRequestMessage, CancellationToken = default)`; custom implementations must be updated
 - **http client:** `Send(HttpRequestMessage)` no longer disposes the request message; it is owned (and disposed) by the caller
 - **caching:** `IResponseCacheService.Get`/`Set` and `IHttpResponseSerializer.Serialize` take an optional `CancellationToken`; custom implementations must be updated

@@ -14,7 +14,7 @@ public class HttpClient
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\" }");
 
 		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
 			.WithBaseUrl("https://sketch7.com")
@@ -39,7 +39,7 @@ public class HttpClient
 				contentTask.Wait();
 				return contentTask.Result.Title == "Lord of Sin";
 			})
-			.Respond("application/json", "{ 'name': 'Azmodan', 'title': 'Lord of Sin' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\", \"title\": \"Lord of Sin\" }");
 
 		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
 			.WithBaseUrl("https://sketch7.com")
@@ -125,7 +125,7 @@ public class HttpClient
 				return result.Query == query
 					   && result.OperationName == operationName;
 			})
-			.Respond("application/json", "{ 'data': {'name': 'Azmodan', 'title': 'Lord of Sin' }}");
+			.Respond("application/json", "{ \"data\": {\"name\": \"Azmodan\", \"title\": \"Lord of Sin\" }}");
 
 		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
 			.WithBaseUrl("https://sketch7.com")

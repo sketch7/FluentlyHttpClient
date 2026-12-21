@@ -464,7 +464,7 @@ public class RequestBuilder_Return
 	[Fact]
 	public async Task ReturnAsString()
 	{
-		var mockResponse = "{ 'name': 'Azmodan' }";
+		var mockResponse = "{ \"name\": \"Azmodan\" }";
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When("https://sketch7.com/api/heroes/azmodan")
 			.Respond("application/json", mockResponse);
@@ -491,7 +491,7 @@ public class RequestBuilder_PostWithBody
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When(HttpMethod.Post, "https://sketch7.com/api/heroes/azmodan")
 			.WithContent("{\"title\":\"Lord of Sin\"}")
-			.Respond("application/json", "{ 'name': 'Azmodan', 'title': 'Lord of Sin' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\", \"title\": \"Lord of Sin\" }");
 
 		var httpClient = GetNewClientFactory()
 			.CreateBuilder("sketch7")
@@ -520,7 +520,7 @@ public class RequestBuilder_ReturnMulti
 	{
 		var mockHttp = new MockHttpMessageHandler();
 		mockHttp.When(HttpMethod.Post, "https://sketch7.com/api/heroes/azmodan")
-			.Respond("application/json", "{ 'name': 'Azmodan', 'title': 'Lord of Sin' }");
+			.Respond("application/json", "{ \"name\": \"Azmodan\", \"title\": \"Lord of Sin\" }");
 
 		var fluentHttpClientFactory = GetNewClientFactory();
 		fluentHttpClientFactory.CreateBuilder("sketch7")

@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Primitives;
-using Newtonsoft.Json;
+using System.Text.Json;
 
 // ReSharper disable InconsistentNaming
 namespace FluentlyHttpClient.Test;
@@ -33,8 +33,8 @@ public class FluentHttpHeaders_Tests
 			{HeaderTypes.XForwardedHost, ["sketch7.com"] },
 		};
 
-		var headersJson = JsonConvert.SerializeObject(headers);
-		var headersCopied = JsonConvert.DeserializeObject<FluentHttpHeaders>(headersJson);
+		var headersJson = JsonSerializer.Serialize(headers);
+		var headersCopied = JsonSerializer.Deserialize<FluentHttpHeaders>(headersJson);
 
 		headersCopied.ShouldNotBeNull();
 		headersCopied.Count.ShouldBe(3);
