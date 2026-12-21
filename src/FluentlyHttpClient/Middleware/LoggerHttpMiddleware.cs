@@ -85,7 +85,7 @@ namespace FluentlyHttpClient.Middleware
 			{
 				string? requestContent = null;
 				if (request.Message.Content != null)
-					requestContent = await request.Message.Content.ReadAsStringAsync();
+					requestContent = await request.Message.Content.ReadAsStringAsync(request.CancellationToken);
 				_logger.LoggerHttp_RequestDetailed(
 					request.Message.Version,
 					request.Method,
@@ -109,7 +109,7 @@ namespace FluentlyHttpClient.Middleware
 				return response;
 			}
 
-			var responseContent = await response.Content.ReadAsStringAsync();
+			var responseContent = await response.Content.ReadAsStringAsync(request.CancellationToken);
 			_logger.LoggerHttp_ResponseDetailed(
 				response.Message.Version,
 				request.Method,

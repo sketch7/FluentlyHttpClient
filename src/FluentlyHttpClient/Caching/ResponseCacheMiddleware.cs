@@ -63,7 +63,7 @@ namespace FluentlyHttpClient.Middleware
 			FluentHttpResponse? response = null;
 
 			if (!options.IsWriteOnly)
-				response = await _service.Get(hash);
+				response = await _service.Get(hash, request.CancellationToken);
 			if (response != null)
 			{
 				foreach (var item in request.Items)
@@ -76,7 +76,7 @@ namespace FluentlyHttpClient.Middleware
 			response = await _next(context);
 
 			_logger.LogInformation("Post-Response - Caching request... {hash}", hash);
-			await _service.Set(hash, response);
+			await _service.Set(hash, response, request.CancellationToken);
 
 			return response;
 		}

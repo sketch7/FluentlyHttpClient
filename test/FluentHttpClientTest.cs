@@ -21,7 +21,7 @@ public class HttpClient
 			.WithMockMessageHandler(mockHttp)
 			.Build();
 
-		var hero = await httpClient.Get<Hero>("/api/heroes/azmodan");
+		var hero = await httpClient.Get<Hero>("/api/heroes/azmodan", TestContext.Current.CancellationToken);
 
 		hero.ShouldNotBeNull();
 		hero.Name.ShouldBe("Azmodan");
@@ -49,7 +49,7 @@ public class HttpClient
 		var hero = await httpClient.Post<Hero>("/api/heroes/azmodan", new
 		{
 			Title = "Lord of Sin"
-		});
+		}, cancellationToken: TestContext.Current.CancellationToken);
 
 		hero.ShouldNotBeNull();
 		hero.Title.ShouldBe("Lord of Sin");

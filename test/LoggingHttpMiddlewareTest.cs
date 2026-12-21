@@ -24,7 +24,7 @@ public class LoggingHttpMiddlewareTest
 			.WithMessageHandler(mockHttp)
 			.Build();
 
-		var hero = await httpClient.Get<Hero>("/api/heroes/azmodan");
+		var hero = await httpClient.Get<Hero>("/api/heroes/azmodan", TestContext.Current.CancellationToken);
 
 		hero.ShouldNotBeNull();
 		hero.Name.ShouldBe("Azmodan");

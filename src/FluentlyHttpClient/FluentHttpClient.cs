@@ -77,18 +77,9 @@ public interface IFluentHttpClient : IDisposable
 	/// <para>NOTE: This is only for interoperability, ideally use the Fluently overloads.</para>
 	/// </summary>
 	/// <param name="request">HTTP request to send.</param>
-	/// <returns>Returns HTTP response.</returns>
-	Task<FluentHttpResponse> Send(HttpRequestMessage request);
-
-	/// <summary>
-	/// Send HTTP request.
-	/// <para>NOTE: This is only for interoperability, ideally use the Fluently overloads.</para>
-	/// </summary>
-	/// <param name="request">HTTP request to send.</param>
 	/// <param name="cancellationToken">Cancellation token to cancel the HTTP request.</param>
 	/// <returns>Returns HTTP response.</returns>
-	Task<FluentHttpResponse> Send(HttpRequestMessage request, CancellationToken cancellationToken)
-		=> Send(request);
+	Task<FluentHttpResponse> Send(HttpRequestMessage request, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -202,10 +193,7 @@ public class FluentHttpClient : IFluentHttpClient
 	}
 
 	/// <inheritdoc />
-	public Task<FluentHttpResponse> Send(HttpRequestMessage request) => Send(request, CancellationToken.None);
-
-	/// <inheritdoc />
-	public async Task<FluentHttpResponse> Send(HttpRequestMessage request, CancellationToken cancellationToken)
+	public async Task<FluentHttpResponse> Send(HttpRequestMessage request, CancellationToken cancellationToken = default)
 	{
 		ArgumentNullException.ThrowIfNull(request, nameof(request));
 

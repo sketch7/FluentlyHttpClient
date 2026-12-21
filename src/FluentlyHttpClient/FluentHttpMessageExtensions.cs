@@ -11,9 +11,10 @@ public static class FluentHttpMessageExtensions
 	/// Clone response.
 	/// </summary>
 	/// <param name="response">Response to clone.</param>
-	public static async Task<FluentHttpResponse> Clone(this FluentHttpResponse response)
+	/// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
+	public static async Task<FluentHttpResponse> Clone(this FluentHttpResponse response, CancellationToken cancellationToken = default)
 	{
-		var contentString = await response.Content.ReadAsStringAsync();
+		var contentString = await response.Content.ReadAsStringAsync(cancellationToken);
 		var contentType = response.Content.Headers.ContentType!;
 		var encoding = string.IsNullOrEmpty(contentType.CharSet) ? Encoding.UTF8 : Encoding.GetEncoding(contentType.CharSet);
 
