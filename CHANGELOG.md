@@ -2,6 +2,11 @@
 
 [_vNext_](https://github.com/sketch7/FluentlyHttpClient/compare/4.0.1...4.1.0) (2024-X-X)
 
+### Bug Fixes
+
+- **http client:** pass the request cancellation token (`WithCancellationToken`) to `HttpClient.SendAsync`, so cancelling it aborts the in-flight HTTP call instead of waiting for the client timeout
+- **http client:** add `Send(HttpRequestMessage, CancellationToken)` overload (default interface implementation, non-breaking)
+
 <!-- ## [4.2.0](https://github.com/sketch7/FluentlyHttpClient/compare/4.1.0...4.2.0) (2024-10-11) -->
 
 ## [4.1.1](https://github.com/sketch7/FluentlyHttpClient/compare/4.1.0...4.1.1) (2025-07-24)

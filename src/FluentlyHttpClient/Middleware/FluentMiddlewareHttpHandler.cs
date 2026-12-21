@@ -28,7 +28,8 @@ internal class FluentMiddlewareHttpHandler : DelegatingHandler
 		if (requestId != null && !_requestTracker.TryPeek(requestId, out context))
 			context = new();
 
-		var fluentlyRequest = context?.Request ?? request.ToFluentHttpRequest(_httpClient);
+		// untracked requests (e.g. raw HttpClient usage) carry no token of their own; expose the handler's token to middleware
+		var fluentlyRequest = context?.Request ?? request.ToFluentHttpRequest(_httpClient, cancellationToken);
 
 		var fluentlyResponse = await _middlewareRunner.Run(
 			fluentlyRequest,

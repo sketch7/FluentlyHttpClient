@@ -140,4 +140,54 @@ public class HttpClient
 		response.Data.ShouldNotBeNull();
 		response.Data.Title.ShouldBe("Lord of Sin");
 	}
+
+	[Fact]
+	public async Task Send_WithCancellationToken_CancelsInFlightRequest()
+	{
+		// Arrange
+		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithTimeout(TimeSpan.FromSeconds(30))
+			.WithMessageHandler(new NeverRespondingHttpMessageHandler())
+			.Build();
+		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+
+		// Act
+		var send = httpClient.CreateRequest("/api/heroes/azmodan")
+			.WithCancellationToken(cts.Token)
+			.ReturnAsResponse();
+
+		// Assert
+		await Should.ThrowAsync<TaskCanceledException>(() => send.WaitAsync(TimeSpan.FromSeconds(5)));
+	}
+
+	[Fact]
+	public async Task Send_HttpRequestMessage_WithCancellationToken_CancelsInFlightRequest()
+	{
+		// Arrange
+		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithTimeout(TimeSpan.FromSeconds(30))
+			.WithMessageHandler(new NeverRespondingHttpMessageHandler())
+			.Build();
+		using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
+		var request = new HttpRequestMessage(HttpMethod.Get, "/api/heroes/azmodan");
+
+		// Act
+		var send = httpClient.Send(request, cts.Token);
+
+		// Assert
+		await Should.ThrowAsync<TaskCanceledException>(() => send.WaitAsync(TimeSpan.FromSeconds(5)));
+	}
+}
+
+// ---- Test doubles ----
+
+file sealed class NeverRespondingHttpMessageHandler : HttpMessageHandler
+{
+	protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+	{
+		await Task.Delay(Timeout.Infinite, cancellationToken);
+		throw new InvalidOperationException("Unreachable.");
+	}
 }

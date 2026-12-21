@@ -92,7 +92,7 @@ public class HttpMiddlewareTest
 		var request = httpClient.CreateRequest("/api/heroes/azmodan").Build().Message;
 		request.Options.Set(new HttpRequestOptionsKey<string>("monster"), "orsachiottolo");
 
-		var response = await httpClient.Send(request);
+		var response = await httpClient.Send(request, TestContext.Current.CancellationToken);
 
 		response.Items.TryGetValue("request", out var requestItem);
 		response.Items.TryGetValue("monster", out var monsterItem);

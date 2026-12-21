@@ -79,6 +79,16 @@ public interface IFluentHttpClient : IDisposable
 	/// <param name="request">HTTP request to send.</param>
 	/// <returns>Returns HTTP response.</returns>
 	Task<FluentHttpResponse> Send(HttpRequestMessage request);
+
+	/// <summary>
+	/// Send HTTP request.
+	/// <para>NOTE: This is only for interoperability, ideally use the Fluently overloads.</para>
+	/// </summary>
+	/// <param name="request">HTTP request to send.</param>
+	/// <param name="cancellationToken">Cancellation token to cancel the HTTP request.</param>
+	/// <returns>Returns HTTP response.</returns>
+	Task<FluentHttpResponse> Send(HttpRequestMessage request, CancellationToken cancellationToken)
+		=> Send(request);
 }
 
 /// <summary>
@@ -180,7 +190,7 @@ public class FluentHttpClient : IFluentHttpClient
 		var requestId = request.Message.AddRequestId();
 
 		_requestTracker.Push(requestId, request);
-		await RawHttpClient.SendAsync(request.Message);
+		await RawHttpClient.SendAsync(request.Message, request.CancellationToken);
 		var executionContext = _requestTracker.Pop(requestId);
 
 		request.Message?.Dispose();
@@ -192,12 +202,15 @@ public class FluentHttpClient : IFluentHttpClient
 	}
 
 	/// <inheritdoc />
-	public async Task<FluentHttpResponse> Send(HttpRequestMessage request)
+	public Task<FluentHttpResponse> Send(HttpRequestMessage request) => Send(request, CancellationToken.None);
+
+	/// <inheritdoc />
+	public async Task<FluentHttpResponse> Send(HttpRequestMessage request, CancellationToken cancellationToken)
 	{
 		ArgumentNullException.ThrowIfNull(request, nameof(request));
 
 		var requestId = request.AddRequestId();
-		await RawHttpClient.SendAsync(request);
+		await RawHttpClient.SendAsync(request, cancellationToken);
 		request.Dispose(); // todo: since consumer is passing request message leave it up to him or not? or make global config ShouldDisposeMessageOnSend or so
 		var executionContext = _requestTracker.Pop(requestId);
 		return executionContext.Response;
