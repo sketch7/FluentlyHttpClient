@@ -10,6 +10,7 @@
 - **request builder:** `ReturnAsString`, `ReturnAsStream` and `ReturnAsByteArray` honour the request cancellation token
 - **http client:** `Get`, `Post`, `Put`, `Patch` and `Delete` extensions accept an optional `CancellationToken`
 - **http client:** `Send(HttpRequestMessage)` accepts an optional `CancellationToken`
+- **http client:** HTTP `QUERY` support: `AsQuery()` request builder method and `Query<T>(uri, data)` simple API
 - **caching:** `IResponseCacheService`, `IHttpResponseSerializer.Serialize` and `FluentHttpResponse.Clone` accept an optional `CancellationToken`; response cache and logger middleware honour the request token
 
 ### Bug Fixes
@@ -26,6 +27,7 @@
 - **query string:** values are formatted culture invariant by default (`QueryStringOptions.DefaultValueFormatter`): `bool` as `true`/`false` (was `True`/`False`), dates/times as ISO 8601 `O`, numbers etc. with the invariant culture (was current culture), enums by name (unchanged); also for collection items. Comma-separated collection items use the configured `ValueEncoder` (was always `HttpUtility.UrlEncode`)
 - **http client:** `IFluentHttpClient.Send(HttpRequestMessage)` is now `Send(HttpRequestMessage, CancellationToken = default)`; custom implementations must be updated
 - **http client:** `Send(HttpRequestMessage)` no longer disposes the request message; it is owned (and disposed) by the caller
+- **request builder:** `AsPatch()` sends the standard `PATCH` method (`HttpMethod.Patch`), was `Patch`; servers matching the method case-sensitively now receive `PATCH`
 - **caching:** `IResponseCacheService.Get`/`Set` and `IHttpResponseSerializer.Serialize` take an optional `CancellationToken`; custom implementations must be updated
 - **api:** methods which gained an optional `CancellationToken` parameter are binary breaking; recompile against 6.0
 

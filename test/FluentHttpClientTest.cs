@@ -56,6 +56,45 @@ public class HttpClient
 	}
 
 	[Fact]
+	public async Task Query_SendsQueryWithBody_AndReturnsContent()
+	{
+		var mockHttp = new MockHttpMessageHandler();
+		mockHttp.When(HttpMethod.Query, "https://sketch7.com/api/heroes/search")
+			.WithContent("{\"role\":\"assassin\"}")
+			.Respond("application/json", "[{ \"name\": \"Valeera\", \"title\": \"Shadow of the Uncrowned\" }]");
+
+		var httpClient = GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.WithMockMessageHandler(mockHttp)
+			.Build();
+
+		var heroes = await httpClient.Query<List<Hero>>("/api/heroes/search", new { Role = "assassin" },
+			cancellationToken: TestContext.Current.CancellationToken);
+
+		heroes.ShouldNotBeNull().ShouldHaveSingleItem().Name.ShouldBe("Valeera");
+	}
+
+	[Fact]
+	public void AsQuery_SetsQueryMethod()
+		=> GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.Build()
+			.CreateRequest("/api/heroes/search")
+			.AsQuery()
+			.Build()
+			.Method.ShouldBe(HttpMethod.Query);
+
+	[Fact]
+	public void AsPatch_UsesTheStandardPatchMethod()
+		=> GetNewClientFactory().CreateBuilder("sketch7")
+			.WithBaseUrl("https://sketch7.com")
+			.Build()
+			.CreateRequest("/api/heroes/azmodan")
+			.AsPatch()
+			.Build()
+			.Method.Method.ShouldBe("PATCH");
+
+	[Fact]
 	public void CreateClient_ShouldInheritOptions()
 	{
 		var serviceProvider = CreateContainer().BuildServiceProvider();

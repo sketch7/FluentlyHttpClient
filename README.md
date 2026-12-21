@@ -131,6 +131,10 @@ Hero? hero = await httpClient.Post<Hero>("/api/heroes/azmodan", new
     {
         Title = "Lord of Sin"
     });
+
+// HTTP QUERY (safe and idempotent like GET, with the query in the body) + deserialize result
+List<Hero>? heroes = await httpClient.Query<List<Hero>>("/api/heroes/search", new { Role = "assassin" });
+// or with the fluent API: .CreateRequest("/api/heroes/search").AsQuery().WithBody(...)
 ```
 
 #### Fluent Request API

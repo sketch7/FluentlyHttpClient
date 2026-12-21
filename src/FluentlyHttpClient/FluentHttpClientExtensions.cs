@@ -75,6 +75,24 @@ public static class FluentHttpClientExtensions
 			.Return<T>();
 
 	/// <summary>
+	/// Create and send a HTTP QUERY request and return content.
+	/// </summary>
+	/// <typeparam name="T">Type to deserialize content to.</typeparam>
+	/// <param name="client">HTTP client instance</param>
+	/// <param name="uri">Request resource uri to send.</param>
+	/// <param name="data">Query payload to send as the body.</param>
+	/// <param name="contentType">(Optional) content type to use when sending data.</param>
+	/// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
+	/// <returns>Returns task with the result data.</returns>
+	public static Task<T?> Query<T>(this IFluentHttpClient client, string? uri, object data, MediaTypeHeaderValue? contentType = null, CancellationToken cancellationToken = default)
+		=> client.CreateRequest(uri)
+			.AsQuery()
+			.WithSuccessStatus()
+			.WithBody(data, contentType)
+			.WithCancellationTokenIfSet(cancellationToken)
+			.Return<T>();
+
+	/// <summary>
 	/// Create and send a HTTP DELETE request and return content.
 	/// </summary>
 	/// <typeparam name="T">Type to deserialize content to.</typeparam>
